@@ -142,6 +142,11 @@ idCVar g_debugTriggers(				"g_debugTriggers",			"0",			CVAR_GAME | CVAR_BOOL, ""
 idCVar g_debugCinematic(			"g_debugCinematic",			"0",			CVAR_GAME | CVAR_BOOL, "" );
 idCVar g_stopTime(					"g_stopTime",				"0",			CVAR_GAME | CVAR_BOOL, "" );
 idCVar g_damageScale(				"g_damageScale",			"1",			CVAR_GAME | CVAR_FLOAT | CVAR_ARCHIVE, "scale final damage on player by this factor" );
+idCVar g_wtFireRate(				"g_wtFireRate",				"1",			CVAR_GAME | CVAR_FLOAT, "weapon tweak menu: fire rate multiplier" );
+idCVar g_wtDamage(					"g_wtDamage",				"1",			CVAR_GAME | CVAR_FLOAT, "weapon tweak menu: projectile damage multiplier" );
+idCVar g_wtSpeed(					"g_wtSpeed",				"1",			CVAR_GAME | CVAR_FLOAT, "weapon tweak menu: projectile speed multiplier" );
+idCVar g_wtForce(					"g_wtForce",				"1",			CVAR_GAME | CVAR_FLOAT, "weapon tweak menu: projectile impact force multiplier" );
+idCVar g_wtProjectile(				"g_wtProjectile",			"",				CVAR_GAME, "weapon tweak menu: entityDef name of projectile to fire instead of the weapon's own, empty for default" );
 idCVar g_armorProtection(			"g_armorProtection",		"0.3",			CVAR_GAME | CVAR_FLOAT | CVAR_ARCHIVE, "armor takes this percentage of damage" );
 idCVar g_armorProtectionMP(			"g_armorProtectionMP",		"0.6",			CVAR_GAME | CVAR_FLOAT | CVAR_ARCHIVE, "armor takes this percentage of damage in mp" );
 idCVar g_useDynamicProtection(		"g_useDynamicProtection",	"1",			CVAR_GAME | CVAR_BOOL | CVAR_ARCHIVE, "scale damage and armor dynamically to keep the player alive more often" );

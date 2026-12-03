@@ -1227,6 +1227,8 @@ idPlayer::idPlayer() {
 	hud						= NULL;
 	objectiveSystem			= NULL;
 	objectiveSystemOpen		= false;
+	tweakMenu				= NULL;
+	tweakMenuOpen			= false;
 
 #ifdef _D3XP
 	mountedObject			= NULL;
@@ -2286,6 +2288,8 @@ void idPlayer::Restore( idRestoreGame *savefile ) {
 	savefile->ReadUserInterface( hud );
 	savefile->ReadUserInterface( objectiveSystem );
 	savefile->ReadBool( objectiveSystemOpen );
+	tweakMenu = NULL;
+	tweakMenuOpen = false;
 
 	savefile->ReadInt( weapon_soulcube );
 	savefile->ReadInt( weapon_pda );
@@ -4763,6 +4767,10 @@ idPlayer::ActiveGui
 ===============
 */
 idUserInterface *idPlayer::ActiveGui( void ) {
+	if ( tweakMenuOpen ) {
+		return tweakMenu;
+	}
+
 	if ( objectiveSystemOpen ) {
 		return objectiveSystem;
 	}
@@ -5149,6 +5157,22 @@ bool idPlayer::HandleSingleGuiCommand( idEntity *entityGui, idLexer *src ) {
 				health = 100;
 			}
 		}
+		return true;
+	}
+
+	if ( token.Icmp( "closetweak" ) == 0 ) {
+		if ( tweakMenuOpen ) {
+			ToggleTweakMenu();
+		}
+		return true;
+	}
+
+	if ( token.Icmp( "resetwt" ) == 0 ) {
+		g_wtFireRate.SetFloat( 1.0f );
+		g_wtDamage.SetFloat( 1.0f );
+		g_wtSpeed.SetFloat( 1.0f );
+		g_wtForce.SetFloat( 1.0f );
+		g_wtProjectile.SetString( "" );
 		return true;
 	}
 
@@ -5847,7 +5871,7 @@ void idPlayer::UpdateViewAngles( void ) {
 	int i;
 	idAngles delta;
 
-	if ( !noclip && ( gameLocal.inCinematic || privateCameraView || gameLocal.GetCamera() || influenceActive == INFLUENCE_LEVEL2 || objectiveSystemOpen ) ) {
+	if ( !noclip && ( gameLocal.inCinematic || privateCameraView || gameLocal.GetCamera() || influenceActive == INFLUENCE_LEVEL2 || objectiveSystemOpen || tweakMenuOpen ) ) {
 		// no view changes at all, but we still want to update the deltas or else when
 		// we get out of this mode, our view will snap to a kind of random angle
 		UpdateDeltaViewAngles( viewAngles );
@@ -6465,6 +6489,37 @@ void idPlayer::TogglePDA( void ) {
 
 /*
 ==============
+idPlayer::ToggleTweakMenu
+
+opens or closes the F11 weapon tweak menu (fire rate, damage, projectile speed,
+impact force and projectile swapper). single player only.
+==============
+*/
+void idPlayer::ToggleTweakMenu( void ) {
+	if ( gameLocal.isMultiplayer || entityNumber != gameLocal.localClientNum || health <= 0 ) {
+		return;
+	}
+
+	if ( !tweakMenuOpen ) {
+		if ( objectiveSystemOpen ) {
+			return;
+		}
+		if ( tweakMenu == NULL ) {
+			tweakMenu = uiManager->FindGui( "guis/weapontweak.gui", true, false, true );
+		}
+		if ( tweakMenu == NULL ) {
+			return;
+		}
+		tweakMenu->Activate( true, gameLocal.time );
+		tweakMenuOpen = true;
+	} else {
+		tweakMenu->Activate( false, gameLocal.time );
+		tweakMenuOpen = false;
+	}
+}
+
+/*
+==============
 idPlayer::ToggleScoreboard
 ==============
 */
@@ -6697,6 +6752,10 @@ void idPlayer::PerformImpulse( int impulse ) {
 			}
 			break;
 		}
+		case IMPULSE_41: {
+			ToggleTweakMenu();
+			break;
+		}
 		case IMPULSE_40: {
 			UseVehicle();
 			break;
@@ -6714,6 +6773,11 @@ void idPlayer::PerformImpulse( int impulse ) {
 bool idPlayer::HandleESC( void ) {
 	if ( gameLocal.inCinematic ) {
 		return SkipCinematic();
+	}
+
+	if ( tweakMenuOpen ) {
+		ToggleTweakMenu();
+		return true;
 	}
 
 	if ( objectiveSystemOpen ) {

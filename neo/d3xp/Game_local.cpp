@@ -339,6 +339,10 @@ void idGameLocal::Init( void ) {
 	InitConsoleCommands();
 
 
+	// F11 opens the weapon tweak menu
+	cmdSystem->BufferCommandText( CMD_EXEC_APPEND, "bind F11 _impulse41\n" );
+	cmdSystem->ExecuteCommandBuffer();
+
 #ifdef _D3XP
 	if(!g_xp_bind_run_once.GetBool()) {
 		//The default config file contains remapped controls that support the XP weapons

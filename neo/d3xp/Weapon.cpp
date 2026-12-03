@@ -3038,6 +3038,9 @@ void idWeapon::Event_PlayAnim( int channel, const char *animname ) {
 			Show();
 		}
 		animator.PlayAnim( channel, anim, gameLocal.time, FRAME2MS( animBlendFrames ) );
+		if ( g_wtFireRate.GetFloat() > 0.0f && g_wtFireRate.GetFloat() != 1.0f && idStr::Icmpn( animname, "fire", 4 ) == 0 ) {
+			animator.CurrentAnim( channel )->SetPlaybackRate( gameLocal.time, g_wtFireRate.GetFloat() );
+		}
 		animDoneTime = animator.CurrentAnim( channel )->GetEndTime();
 		if ( worldModel.GetEntity() ) {
 			anim = worldModel.GetEntity()->GetAnimator()->GetAnim( animname );
@@ -3268,6 +3271,50 @@ void idWeapon::Event_CreateProjectile( void ) {
 
 /*
 ================
+idWeapon::HasProjectileOverride
+================
+*/
+bool idWeapon::HasProjectileOverride( void ) const {
+	const char *name = g_wtProjectile.GetString();
+	return ( name[0] != '\0' && gameLocal.FindEntityDef( name, false ) != NULL );
+}
+
+/*
+================
+idWeapon::TweakedProjectileDict
+
+returns the projectile dict selected in the weapon tweak menu, or the weapon's own one
+================
+*/
+const idDict &idWeapon::TweakedProjectileDict( void ) const {
+	const char *name = g_wtProjectile.GetString();
+	if ( name[0] != '\0' ) {
+		const idDeclEntityDef *def = gameLocal.FindEntityDef( name, false );
+		if ( def ) {
+			return def->dict;
+		}
+	}
+	return projectileDict;
+}
+
+/*
+================
+idWeapon::ApplyWeaponTweaks
+================
+*/
+void idWeapon::ApplyWeaponTweaks( idProjectile *proj ) const {
+	float force = g_wtForce.GetFloat();
+	if ( force != 1.0f ) {
+		float push = proj->spawnArgs.GetFloat( "push", "0" );
+		if ( push <= 0.0f ) {
+			push = 100.0f;
+		}
+		proj->spawnArgs.SetFloat( "push", push * force );
+	}
+}
+
+/*
+================
 idWeapon::Event_LaunchProjectiles
 ================
 */
@@ -3283,12 +3330,13 @@ void idWeapon::Event_LaunchProjectiles( int num_projectiles, float spread, float
 	idVec3			start;
 	idVec3			muzzle_pos;
 	idBounds		ownerBounds, projBounds;
+	const idDict &	pd = TweakedProjectileDict();
 
 	if ( IsHidden() ) {
 		return;
 	}
 
-	if ( !projectileDict.GetNumKeyVals() ) {
+	if ( !pd.GetNumKeyVals() ) {
 		const char *classname = weaponDef->dict.GetString( "classname" );
 		gameLocal.Warning( "No projectile defined on '%s'", classname );
 		return;
@@ -3362,7 +3410,7 @@ void idWeapon::Event_LaunchProjectiles( int num_projectiles, float spread, float
 	}
 
 	// calculate the muzzle position
-	if ( barrelJointView != INVALID_JOINT && projectileDict.GetBool( "launchFromBarrel" ) ) {
+	if ( barrelJointView != INVALID_JOINT && pd.GetBool( "launchFromBarrel" ) ) {
 		// there is an explicit joint for the muzzle
 		GetGlobalJointTransform( true, barrelJointView, muzzleOrigin, muzzleAxis );
 	} else {
@@ -3383,7 +3431,7 @@ void idWeapon::Event_LaunchProjectiles( int num_projectiles, float spread, float
 	if ( gameLocal.isClient ) {
 
 		// predict instant hit projectiles
-		if ( projectileDict.GetBool( "net_instanthit" ) ) {
+		if ( pd.GetBool( "net_instanthit" ) ) {
 			float spreadRad = DEG2RAD( spread );
 			muzzle_pos = muzzleOrigin + playerViewAxis[ 0 ] * 2.0f;
 			for( i = 0; i < num_projectiles; i++ ) {
@@ -3393,7 +3441,7 @@ void idWeapon::Event_LaunchProjectiles( int num_projectiles, float spread, float
 				dir.Normalize();
 				gameLocal.clip.Translation( tr, muzzle_pos, muzzle_pos + dir * 4096.0f, NULL, mat3_identity, MASK_SHOT_RENDERMODEL, owner );
 				if ( tr.fraction < 1.0f ) {
-					idProjectile::ClientPredictionCollide( this, projectileDict, tr, vec3_origin, true );
+					idProjectile::ClientPredictionCollide( this, pd, tr, vec3_origin, true );
 				}
 			}
 		}
@@ -3411,13 +3459,13 @@ void idWeapon::Event_LaunchProjectiles( int num_projectiles, float spread, float
 			dir = playerViewAxis[ 0 ] + playerViewAxis[ 2 ] * ( ang * idMath::Sin( spin ) ) - playerViewAxis[ 1 ] * ( ang * idMath::Cos( spin ) );
 			dir.Normalize();
 
-			if ( projectileEnt ) {
+			if ( projectileEnt && !HasProjectileOverride() ) {
 				ent = projectileEnt;
 				ent->Show();
 				ent->Unbind();
 				projectileEnt = NULL;
 			} else {
-				gameLocal.SpawnEntityDef( projectileDict, &ent, false );
+				gameLocal.SpawnEntityDef( pd, &ent, false );
 			}
 
 			if ( !ent || !ent->IsType( idProjectile::Type ) ) {
@@ -3425,7 +3473,7 @@ void idWeapon::Event_LaunchProjectiles( int num_projectiles, float spread, float
 				gameLocal.Error( "'%s' is not an idProjectile", projectileName );
 			}
 
-			if ( projectileDict.GetBool( "net_instanthit" ) ) {
+			if ( pd.GetBool( "net_instanthit" ) ) {
 				// don't synchronize this on top of the already predicted effect
 				ent->fl.networkSync = false;
 			}
@@ -3447,7 +3495,8 @@ void idWeapon::Event_LaunchProjectiles( int num_projectiles, float spread, float
 				muzzle_pos = tr.endpos;
 			}
 
-			proj->Launch( muzzle_pos, dir, pushVelocity, fuseOffset, launchPower, dmgPower );
+			ApplyWeaponTweaks( proj );
+			proj->Launch( muzzle_pos, dir, pushVelocity, fuseOffset, launchPower * g_wtSpeed.GetFloat(), dmgPower * g_wtDamage.GetFloat() );
 		}
 
 		// toss the brass
@@ -3486,12 +3535,13 @@ void idWeapon::Event_LaunchProjectilesEllipse( int num_projectiles, float spread
 	idVec3			start;
 	idVec3			muzzle_pos;
 	idBounds		ownerBounds, projBounds;
+	const idDict &	pd = TweakedProjectileDict();
 
 	if ( IsHidden() ) {
 		return;
 	}
 
-	if ( !projectileDict.GetNumKeyVals() ) {
+	if ( !pd.GetNumKeyVals() ) {
 		const char *classname = weaponDef->dict.GetString( "classname" );
 		gameLocal.Warning( "No projectile defined on '%s'", classname );
 		return;
@@ -3532,7 +3582,7 @@ void idWeapon::Event_LaunchProjectilesEllipse( int num_projectiles, float spread
 	}
 
 	// calculate the muzzle position
-	if ( barrelJointView != INVALID_JOINT && projectileDict.GetBool( "launchFromBarrel" ) ) {
+	if ( barrelJointView != INVALID_JOINT && pd.GetBool( "launchFromBarrel" ) ) {
 		// there is an explicit joint for the muzzle
 		GetGlobalJointTransform( true, barrelJointView, muzzleOrigin, muzzleAxis );
 	} else {
@@ -3566,7 +3616,7 @@ void idWeapon::Event_LaunchProjectilesEllipse( int num_projectiles, float spread
 			dir = playerViewAxis[ 0 ] + playerViewAxis[ 2 ] * ( angb*idMath::Sin( spin ) ) - playerViewAxis[ 1 ] * ( anga*idMath::Cos( spin ) );
 			dir.Normalize();
 
-			gameLocal.SpawnEntityDef( projectileDict, &ent );
+			gameLocal.SpawnEntityDef( pd, &ent );
 			if ( !ent || !ent->IsType( idProjectile::Type ) ) {
 				const char *projectileName = weaponDef->dict.GetString( "def_projectile" );
 				gameLocal.Error( "'%s' is not an idProjectile", projectileName );
@@ -3590,7 +3640,8 @@ void idWeapon::Event_LaunchProjectilesEllipse( int num_projectiles, float spread
 				muzzle_pos = tr.endpos;
 			}
 
-			proj->Launch( muzzle_pos, dir, pushVelocity, fuseOffset, power );
+			ApplyWeaponTweaks( proj );
+			proj->Launch( muzzle_pos, dir, pushVelocity, fuseOffset, power * g_wtSpeed.GetFloat(), g_wtDamage.GetFloat() );
 		}
 
 		// toss the brass
