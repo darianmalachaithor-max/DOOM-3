@@ -468,6 +468,11 @@ void idPlayerView::SingleView( idUserInterface *hud, const renderView_t *view ) 
 	// place the sound origin for the player
 	gameSoundWorld->PlaceListener( view->vieworg, view->viewaxis, player->entityNumber + 1, gameLocal.slow.time, hud ? hud->State().GetString( "location" ) : "Undefined" );
 
+	if ( player->tweakMenuOpen && player->tweakMenu ) {
+		player->tweakMenu->Redraw( gameLocal.fast.time );
+		return;
+	}
+
 	// if the objective system is up, don't do normal drawing
 	if ( player->objectiveSystemOpen ) {
 		player->objectiveSystem->Redraw( gameLocal.fast.time );

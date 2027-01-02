@@ -30,32 +30,69 @@ versions of the engine in various open source projects across the internet.
 Depending what is your interest with the source code, those may be a better
 starting point.
 
-Compiling on win32:
--------------------
+Building
+========
 
-A project file for Microsoft Visual Studio 2010 is provided in neo\doom.sln
-We expect the solution file is compatible with the Express releases
+This is the original 2011 source release, and its build files target legacy
+toolchains. The instructions below describe the build paths included in this
+source tree; they are not a claim that the project builds with current compilers
+or operating systems.
 
-You will need the Microsoft DirectX SDK installed as well.
-If it does not reside in "C:\Program Files (x86)\Microsoft DirectX SDK (June 2010)"
-you will need to update the project files accordingly.
+Before building, obtain the retail game data separately and follow the original
+game EULA. The source archive does not include that data.
 
-Compiling on GNU/Linux x86:
----------------------------
+GNU/Linux (legacy x86 build)
+----------------------------
 
-The build system on GNU/Linux is based on SCons: http://www.scons.org/
-Issue the scons command in the neo/ folder.
+The Linux build uses SCons. Install a C/C++ toolchain, SCons, and the 32-bit
+development libraries and headers required by the system build (including X11,
+XFree86 video-mode support, and ALSA for the default client configuration).
+From the repository root, run:
 
-Compiling on MacOS X:
----------------------------
+    cd neo
+    scons
 
-XCode 3.2 project is under neo/sys/osx/
+The default build requests the engine, base game code, and Resurrection of Evil
+game code. Build options such as `TARGET_CORE`, `TARGET_GAME`, `TARGET_D3XP`,
+`BUILD`, `JOBS`, and `NOCURL` are documented in `neo/SConstruct`; pass them as
+`NAME=VALUE` arguments to `scons`.
+
+The checked-in Linux build is not ready for a modern 64-bit toolchain without
+porting work: `neo/SConstruct` uses Python 2 syntax and imports, forces `-m32`,
+and selects Pentium III release optimizations. Use a compatible legacy build
+environment or update the build system and platform code before attempting a
+modern native build. No current Linux build is provided or verified here.
+
+Windows (legacy Win32 build)
+----------------------------
+
+Open `neo/doom.sln` in Visual Studio. The solution targets Win32 and was authored
+for Visual Studio 2010. The project files also expect the DirectX SDK (June
+2010), using its default installation path unless the project settings are
+updated. Newer Visual Studio versions and 64-bit Windows targets have not been
+verified.
+
+macOS (legacy Xcode project)
+----------------------------
+
+The Xcode project is under `neo/sys/osx/`. It was authored for Xcode 3.2 and
+targets the Mac OS X 10.4 SDK; current Xcode/macOS compatibility has not been
+verified.
+
+Modern platform support
+-----------------------
+
+The source and build files have not been comprehensively ported to current
+operating systems, 64-bit targets, or modern compiler versions. A complete
+port requires choosing target platforms and toolchains, then updating and
+testing the affected platform code and build configuration. The project files
+for Visual Studio, SCons, and Xcode remain the original legacy build paths.
 
 Back End Rendering of Stencil Shadows:
 --------------------------------------
 
 The Doom 3 GPL source code release does not include functionality enabling rendering
-of stencil shadows via the “depth fail” method, a functionality commonly known as 
+of stencil shadows via the ï¿½depth failï¿½ method, a functionality commonly known as 
 "Carmack's Reverse".
 
 MayaImport:
@@ -399,7 +436,7 @@ lines	file(s)
 225		neo/sys/linux/setup/brandelf.c
 
 /*-
- * Copyright (c) 1996 Søren Schmidt
+ * Copyright (c) 1996 Sï¿½ren Schmidt
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -431,5 +468,5 @@ lines	file(s)
 makeself - Make self-extractable archives on Unix
 --------------------------------------------------------------------------- 
 neo/sys/linux/setup/makeself/*, neo/sys/linux/setup/makeself/README
-Copyright (c) Stéphane Peter
+Copyright (c) Stï¿½phane Peter
 Licensing: GPL v2

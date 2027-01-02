@@ -293,6 +293,8 @@ public:
 	idUserInterface *		hud;				// MP: is NULL if not local player
 	idUserInterface *		objectiveSystem;
 	bool					objectiveSystemOpen;
+	idUserInterface *		tweakMenu;
+	bool					tweakMenuOpen;
 
 	int						weapon_soulcube;
 	int						weapon_pda;
@@ -524,6 +526,7 @@ public:
 	void					PerformImpulse( int impulse );
 	void					Spectate( bool spectate );
 	void					TogglePDA( void );
+	void					ToggleTweakMenu( void );
 	void					ToggleScoreboard( void );
 	void					RouteGuiMouse( idUserInterface *gui );
 	void					UpdateHud( void );

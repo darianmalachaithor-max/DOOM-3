@@ -1,0 +1,194 @@
+// Weapon tweak menu, opened with F11 (impulse 41).
+// Every control is bound directly to a g_wt* cvar read by idWeapon.
+
+windowDef Desktop {
+	rect		0, 0, 640, 480
+	backcolor	0, 0, 0, 0.6
+	visible		1
+
+	windowDef Panel {
+		rect		80, 60, 480, 360
+		backcolor	0.1, 0.1, 0.1, 0.9
+		bordersize	2
+		bordercolor	1, 0.4, 0, 1
+		visible		1
+
+		windowDef Title {
+			rect		0, 8, 480, 28
+			text		"WEAPON TWEAKS"
+			textscale	0.5
+			textalign	1
+			forecolor	1, 0.4, 0, 1
+			visible		1
+		}
+
+		windowDef g_wtFireRateLabel {
+			rect		20, 48, 180, 20
+			text		"Fire rate (x)"
+			textscale	0.3
+			forecolor	1, 1, 1, 1
+			visible		1
+		}
+		sliderDef g_wtFireRateSlider {
+			rect		200, 48, 180, 20
+			cvar		"g_wtFireRate"
+			low			0.1
+			high		10
+			step		0.1
+			liveUpdate	1
+			thumbShader	"_white"
+			barShader	"_white"
+			backcolor	0.3, 0.3, 0.3, 1
+			forecolor	1, 0.4, 0, 1
+			visible		1
+		}
+		editDef g_wtFireRateEdit {
+			rect		390, 48, 70, 20
+			cvar		"g_wtFireRate"
+			maxchars	6
+			numeric		1
+			textscale	0.3
+			forecolor	1, 1, 1, 1
+			backcolor	0.2, 0.2, 0.2, 1
+			visible		1
+		}
+
+		windowDef g_wtDamageLabel {
+			rect		20, 92, 180, 20
+			text		"Damage (x)"
+			textscale	0.3
+			forecolor	1, 1, 1, 1
+			visible		1
+		}
+		sliderDef g_wtDamageSlider {
+			rect		200, 92, 180, 20
+			cvar		"g_wtDamage"
+			low			0.1
+			high		20
+			step		0.1
+			liveUpdate	1
+			thumbShader	"_white"
+			barShader	"_white"
+			backcolor	0.3, 0.3, 0.3, 1
+			forecolor	1, 0.4, 0, 1
+			visible		1
+		}
+		editDef g_wtDamageEdit {
+			rect		390, 92, 70, 20
+			cvar		"g_wtDamage"
+			maxchars	6
+			numeric		1
+			textscale	0.3
+			forecolor	1, 1, 1, 1
+			backcolor	0.2, 0.2, 0.2, 1
+			visible		1
+		}
+
+		windowDef g_wtSpeedLabel {
+			rect		20, 136, 180, 20
+			text		"Projectile speed (x)"
+			textscale	0.3
+			forecolor	1, 1, 1, 1
+			visible		1
+		}
+		sliderDef g_wtSpeedSlider {
+			rect		200, 136, 180, 20
+			cvar		"g_wtSpeed"
+			low			0.1
+			high		10
+			step		0.1
+			liveUpdate	1
+			thumbShader	"_white"
+			barShader	"_white"
+			backcolor	0.3, 0.3, 0.3, 1
+			forecolor	1, 0.4, 0, 1
+			visible		1
+		}
+		editDef g_wtSpeedEdit {
+			rect		390, 136, 70, 20
+			cvar		"g_wtSpeed"
+			maxchars	6
+			numeric		1
+			textscale	0.3
+			forecolor	1, 1, 1, 1
+			backcolor	0.2, 0.2, 0.2, 1
+			visible		1
+		}
+
+		windowDef g_wtForceLabel {
+			rect		20, 180, 180, 20
+			text		"Impact force (x)"
+			textscale	0.3
+			forecolor	1, 1, 1, 1
+			visible		1
+		}
+		sliderDef g_wtForceSlider {
+			rect		200, 180, 180, 20
+			cvar		"g_wtForce"
+			low			0
+			high		20
+			step		0.1
+			liveUpdate	1
+			thumbShader	"_white"
+			barShader	"_white"
+			backcolor	0.3, 0.3, 0.3, 1
+			forecolor	1, 0.4, 0, 1
+			visible		1
+		}
+		editDef g_wtForceEdit {
+			rect		390, 180, 70, 20
+			cvar		"g_wtForce"
+			maxchars	6
+			numeric		1
+			textscale	0.3
+			forecolor	1, 1, 1, 1
+			backcolor	0.2, 0.2, 0.2, 1
+			visible		1
+		}
+
+		windowDef ProjLabel {
+			rect		20, 224, 180, 20
+			text		"Projectile (click to swap)"
+			textscale	0.3
+			forecolor	1, 1, 1, 1
+			visible		1
+		}
+		choiceDef ProjChoice {
+			rect		200, 224, 260, 20
+			cvar		"g_wtProjectile"
+			choices		"Weapon default;Rocket;Grenade;BFG;Plasma;Imp fireball;Hell knight fireball;Mancubus fireball;Revenant rocket;Cyberdemon rocket;Soul cube"
+			values		";projectile_rocket;projectile_grenade;projectile_bfg;projectile_plasma;projectile_fireball;projectile_hellknight_fireball;projectile_mancubus;projectile_revenant_rocket;projectile_cyberdemon_rocket;projectile_soulblast"
+			liveUpdate	1
+			textscale	0.3
+			textalign	1
+			forecolor	1, 1, 1, 1
+			backcolor	0.3, 0.3, 0.3, 1
+			visible		1
+		}
+
+		windowDef Reset {
+			rect		60, 310, 150, 28
+			text		"Reset all"
+			textscale	0.35
+			textalign	1
+			forecolor	1, 1, 1, 1
+			backcolor	0.4, 0.1, 0.1, 1
+			visible		1
+			onAction {
+				set "cmd" "resetwt";
+			}
+		}
+		windowDef Close {
+			rect		270, 310, 150, 28
+			text		"Close (F11)"
+			textscale	0.35
+			textalign	1
+			forecolor	1, 1, 1, 1
+			backcolor	0.2, 0.3, 0.2, 1
+			visible		1
+			onAction {
+				set "cmd" "closetweak";
+			}
+		}
+	}
+}
